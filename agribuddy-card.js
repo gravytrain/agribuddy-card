@@ -9,7 +9,7 @@
 
 const DOMAIN = "agribuddy";
 const API_BASE = "/api/agribuddy";
-const CARD_VERSION = "2.0.3";
+const CARD_VERSION = "2.0.4";
 
 /* ─── Utilities ──────────────────────────────────────────────────────────── */
 
@@ -245,17 +245,14 @@ const CSS = `
 .chev{color:var(--secondary-text-color);font-size:14px;text-align:right}
 
 /* Plot strip */
-.plot-strip-wrap{margin:0 -16px 8px;padding:0 16px 6px;overflow-x:auto;scrollbar-width:thin}
-.plot-strip-wrap::-webkit-scrollbar{height:6px}
-.plot-strip-wrap::-webkit-scrollbar-thumb{background:var(--divider-color);border-radius:3px}
-.plot-strip{display:flex;gap:10px;min-width:max-content}
-.plot-strip .plot-card{width:160px;flex-shrink:0}
-.plot-card{background:var(--secondary-background-color);border:1px solid var(--divider-color);border-radius:10px;padding:14px;cursor:pointer;transition:border-color .12s,transform .12s}
-.plot-card:hover{border-color:#1D9E75;transform:translateY(-1px)}
-.plot-card-name{font-size:14px;font-weight:600;margin-bottom:4px;display:flex;align-items:center;gap:6px}
+.plot-strip-wrap{margin:0 0 8px}
+.plot-strip{display:flex;flex-direction:column;gap:6px}
+.plot-card{display:flex;align-items:center;gap:12px;background:var(--secondary-background-color);border:1px solid var(--divider-color);border-radius:8px;padding:10px 14px;cursor:pointer;transition:border-color .12s}
+.plot-card:hover{border-color:#1D9E75}
+.plot-card-name{font-size:13px;font-weight:600;display:flex;align-items:center;gap:6px}
 .plot-card-count{font-size:11px;color:var(--secondary-text-color)}
-.plot-card-desc{font-size:11px;color:var(--secondary-text-color);margin-top:6px;line-height:1.4}
-.plot-card-add{background:transparent;border:2px dashed var(--divider-color);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:var(--secondary-text-color);min-height:90px}
+.plot-card-desc{font-size:11px;color:var(--secondary-text-color);line-height:1.4}
+.plot-card-add{background:transparent;border:2px dashed var(--divider-color);justify-content:center;text-align:center;color:var(--secondary-text-color);padding:8px 14px}
 .plot-card-add:hover{border-color:#1D9E75;color:#1D9E75}
 
 /* Plot detail */
@@ -697,18 +694,18 @@ class AgribuddyCard extends HTMLElement {
       tile.dataset.id = plot.id;
       const count = plot.plant_count || (plot.plants || []).length;
       tile.innerHTML = `
-        <div class="plot-card-name">${plot.virtual ? "📦" : "🌱"} ${this._esc(plot.name)}</div>
-        <div class="plot-card-count">${count} plant${count !== 1 ? "s" : ""}</div>
-        ${plot.description && !plot.virtual ? `<div class="plot-card-desc">${this._esc(plot.description.slice(0, 60))}</div>` : ""}
+        <span class="plot-card-name">${plot.virtual ? "📦" : "🌱"} ${this._esc(plot.name)}</span>
+        <span class="plot-card-count">${count} plant${count !== 1 ? "s" : ""}</span>
+        ${plot.description && !plot.virtual ? `<span class="plot-card-desc">· ${this._esc(plot.description.slice(0, 40))}</span>` : ""}
       `;
       strip.appendChild(tile);
     });
 
-    // Add plot tile
+    // Add plot row
     const addTile = document.createElement("div");
     addTile.className = "plot-card plot-card-add";
     addTile.id = "add-plot-tile";
-    addTile.innerHTML = `<span style="font-size:20px">+</span><span style="font-size:11px;margin-top:4px">New Plot</span>`;
+    addTile.innerHTML = `<span style="font-size:14px">+ New Plot</span>`;
     strip.appendChild(addTile);
 
     wrap.appendChild(strip);
