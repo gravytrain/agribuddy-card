@@ -9,7 +9,7 @@
 
 const DOMAIN = "agribuddy";
 const API_BASE = "/api/agribuddy";
-const CARD_VERSION = "2.0.0";
+const CARD_VERSION = "2.0.3";
 
 /* ─── Utilities ──────────────────────────────────────────────────────────── */
 
@@ -1319,16 +1319,27 @@ class AgribuddyCard extends HTMLElement {
     const sensors = {};
     for (const [id, state] of Object.entries(this._hass.states)) {
       if (id.startsWith("sensor.agribuddy_")) {
-        const attr = state.attributes || {};
-        if (id.includes("temperature")) sensors.temperature = state.state;
-        else if (id.includes("humidity")) sensors.humidity = state.state;
-        else if (id.includes("wind")) sensors.wind_speed = state.state;
-        else if (id.includes("precipitation")) sensors.precipitation = state.state;
+        const val = state.state;
+        if (val == null || val === "unknown" || val === "unavailable") continue;
+        if (id.includes("temperature")) sensors.temperature = val;
+        else if (id.includes("humidity")) sensors.humidity = val;
+        else if (id.includes("wind")) sensors.wind_speed = val;
+        else if (id.includes("precipitation")) sensors.precipitation = val;
       }
     }
     if (Object.keys(sensors).length > 0) return sensors;
     if (weatherId && this._hass.states[weatherId]) {
       const w = this._hass.states[weatherId].attributes;
+      return {
+        temperature: w.temperature,
+        humidity: w.humidity,
+        wind_speed: w.wind_speed,
+        precipitation: w.precipitation || 0,
+      };
+    }
+    const weatherHome = this._hass.states["weather.home"];
+    if (weatherHome) {
+      const w = weatherHome.attributes;
       return {
         temperature: w.temperature,
         humidity: w.humidity,
@@ -1411,7 +1422,7 @@ if (!window.customCards.some(c => c.type === "agribuddy-card")) {
   });
 }
 console.info(
-  "%c Agribuddy CARD %c v2.0.0 ",
+  "%c Agribuddy CARD %c v2.0.3 ",
   "background:#1D9E75;color:#fff;font-weight:bold;padding:2px 4px;border-radius:4px 0 0 4px",
   "background:#0F6E56;color:#fff;padding:2px 4px;border-radius:0 4px 4px 0",
 );
