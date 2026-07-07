@@ -510,13 +510,22 @@ class AgribuddyCard extends HTMLElement {
 
     // Weather metrics
     if (weather) {
+      const temp = weather.temperature ?? "—";
+      const humid = weather.humidity ?? "—";
+      const wind = weather.wind_speed ?? "—";
+      const precip = weather.precipitation;
+      const precipDisplay = (precip != null && precip !== "unknown" && precip !== "unavailable")
+        ? precip : "0";
+      const condition = weather.condition || "";
+      const condDisplay = condition.replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase()) || "—";
+
       const m = document.createElement("div");
       m.className = "metrics";
       m.innerHTML = `
-        <div class="metric"><div class="metric-val">${weather.temperature ?? "—"}°</div><div class="metric-lbl">Temp</div></div>
-        <div class="metric"><div class="metric-val">${weather.humidity ?? "—"}%</div><div class="metric-lbl">Humidity</div></div>
-        <div class="metric"><div class="metric-val">${weather.wind_speed ?? "—"}</div><div class="metric-lbl">Wind</div></div>
-        <div class="metric"><div class="metric-val">${weather.precipitation ?? "—"}</div><div class="metric-lbl">Rain</div></div>
+        <div class="metric"><div class="metric-val">${temp}°</div><div class="metric-lbl">Temp</div></div>
+        <div class="metric"><div class="metric-val">${humid}%</div><div class="metric-lbl">Humidity</div></div>
+        <div class="metric"><div class="metric-val">${wind}</div><div class="metric-lbl">Wind</div></div>
+        <div class="metric"><div class="metric-val">${precipDisplay}</div><div class="metric-lbl">Rain</div></div>
       `;
       card.appendChild(m);
     }
@@ -1328,23 +1337,17 @@ class AgribuddyCard extends HTMLElement {
       }
     }
     if (Object.keys(sensors).length > 0) return sensors;
-    if (weatherId && this._hass.states[weatherId]) {
-      const w = this._hass.states[weatherId].attributes;
+    const weatherEnt = (weatherId && this._hass.states[weatherId])
+      ? this._hass.states[weatherId]
+      : this._hass.states["weather.home"];
+    if (weatherEnt) {
+      const w = weatherEnt.attributes;
       return {
         temperature: w.temperature,
         humidity: w.humidity,
         wind_speed: w.wind_speed,
-        precipitation: w.precipitation || 0,
-      };
-    }
-    const weatherHome = this._hass.states["weather.home"];
-    if (weatherHome) {
-      const w = weatherHome.attributes;
-      return {
-        temperature: w.temperature,
-        humidity: w.humidity,
-        wind_speed: w.wind_speed,
-        precipitation: w.precipitation || 0,
+        precipitation: w.precipitation ?? null,
+        condition: weatherEnt.state,
       };
     }
     return null;
